@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- ▼ 検索避け（Google / Bing 等にインデックスさせない） ▼ -->
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="bingbot" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<!-- ▲ ここまで ▲ -->
+<title>Dream List</title>
+<style>
+:root{--bg:#fff9f3;--ink:#4a3d5c;--sub:#7d7290;--pk:#d9668b;--pk2:#f7c6d8;--lv:#e6dff5;--yl:#fcedc3;--bl:#d6e8f5;--line:#eee6f0;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:linear-gradient(#efe6f7,#fde9ee 60%,#fdf0e1) fixed;color:var(--ink);min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:440px;min-height:100vh;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 96px}
+h1{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:500;font-size:24px;margin:2px 0 14px}
+.eyebrow{font-size:11px;color:var(--sub)}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #7a5c9a14}
+.btn{background:var(--pk);color:#fff;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:600;width:100%;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--pk);border:1.5px solid var(--pk2)}
+.btn.danger{background:#fff;color:#b3402f;border:1.5px solid #f0c9c2}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin:4px 0 10px}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--pk)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+label{font-size:12px;color:var(--sub)}
+.bar{height:7px;border-radius:9px;background:#0000000d;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pk2),#b9a0dc)}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--lv);margin-right:4px}
+.chip.pk{background:#fde3ec}.chip.yl{background:var(--yl)}.chip.gr{background:#eee}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;display:flex;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:10px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button b{font-size:18px;font-weight:400}nav .on{color:var(--pk)}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.opt.on{border-color:var(--pk);background:#fff0f4}.opt small{display:block;color:var(--sub);font-size:11px}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.done{text-decoration:line-through;color:var(--sub)}
+.pill{border:0;background:var(--lv);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.pill.on{background:var(--pk);color:#fff}
+.err{color:#b3402f;font-size:12px;min-height:16px;margin-bottom:6px}
+.photo{width:100%;border-radius:12px;margin-top:8px;max-height:220px;object-fit:cover}
+.dc{cursor:pointer}.c0{background:var(--lv)}.c1{background:#f7d9e4}.c2{background:var(--yl)}.c3{background:var(--bl)}
+.fab{position:fixed;right:max(16px,calc(50% - 204px));bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:52px;height:52px;border-radius:50%;border:0;background:var(--pk);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 4px 12px #d9668b66}
+.muted{color:var(--sub);font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- util ---------- */
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('保存できませんでした（容量不足の可能性があります）')}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=t=>new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'});
+const b64=a=>btoa(String.fromCharCode(...a));
+
+/* ---------- constants ---------- */
+const CAT=['勉強・資格','趣味','旅行','運動','仕事・お金','その他'];
+const ST={todo:'未着手',doing:'挑戦中',done:'達成'};
+const VIS={self:'🔒 自分だけ',friends:'👥 友達のみ',public:'🌐 公開'};
+const RANK={self:0,friends:1,public:2};
+const RX={cheer:['♡','応援してほしい','励ましやリアクションがほしい'],advice:['💡','アドバイスがほしい','アイデアや助言がほしい'],record:['✎','記録だけしたい','反応は求めない']};
+const QUICK=['ナイス！','その調子','応援してるよ'];
+const FR=[{id:'f1',n:'みお',r:'cheer',t:'ランニング、今日は2km走れた！'},
+  {id:'f2',n:'はると',r:'advice',t:'英語の勉強が続かない…何かコツある？'},
+  {id:'f3',n:'ゆい',r:'record',t:'今日も1ページ読んだ'}];
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k==sel?'selected':''}>${v}</option>`).join('');
+
+/* ---------- auth (この端末のブラウザ内のみ。デモ用) ---------- */
+const users=()=>LS.get('dl_users',{});
+async function hash(pw,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},k,256);
+  return b64(new Uint8Array(b));
+}
+let S={tab:'home',open:null,mode:'login',msg:'',text:'',react:'cheer',vis:'friends',pd:'',photo:null,u:null},D=null;
+const save=()=>LS.set('dl_d_'+S.u.id,D);
+function start(u){S.u=u;D=LS.get('dl_d_'+u.id,{dreams:[],posts:[],cheers:{}});LS.set('dl_session',u.id);go('home')}
+async function auth(){
+  const id=$('#ai').value.trim().toLowerCase(),pw=$('#ap').value,er=$('#er'),us=users();
+  const fail=m=>er.textContent=m;
+  if(S.mode==='reg'){
+    if(!/^[a-z0-9_]{3,20}$/.test(id))return fail('IDは英数字と _ で3〜20文字にしてください');
+    if(pw.length<8)return fail('パスワードは8文字以上にしてください');
+    if(us[id])return fail('このIDはすでに使われています');
+    const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+    us[id]={id,name:$('#an').value.trim()||id,salt,h:await hash(pw,salt)};
+    LS.set('dl_users',us);start(us[id]);
+  }else{
+    const u=us[id],fails=LS.get('dl_fail',{n:0,t:0});
+    if(fails.n>=5&&Date.now()-fails.t<30000)return fail('失敗が続いたため、30秒待ってからやり直してください');
+    if(!u||await hash(pw,u.salt)!==u.h){LS.set('dl_fail',{n:fails.n+1,t:Date.now()});return fail('IDまたはパスワードが違います')}
+    LS.set('dl_fail',{n:0,t:0});start(u);
+  }
+}
+function logout(){localStorage.removeItem('dl_session');S.u=null;D=null;S.mode='login';render()}
+function rename(){const us=users();us[S.u.id].name=$('#nm').value.trim()||S.u.id;LS.set('dl_users',us);S.u=us[S.u.id];S.msg='表示名を変更しました';render()}
+async function chPw(){
+  const us=users(),u=us[S.u.id],o=$('#op').value,n=$('#np').value;
+  if(await hash(o,u.salt)!==u.h){S.msg='現在のパスワードが違います';return render()}
+  if(n.length<8){S.msg='新しいパスワードは8文字以上にしてください';return render()}
+  u.salt=b64(crypto.getRandomValues(new Uint8Array(16)));u.h=await hash(n,u.salt);LS.set('dl_users',us);S.msg='パスワードを変更しました';render();
+}
+function delAcc(){
+  if(!confirm('アカウントと、すべての夢・投稿を削除します。元に戻せません。よろしいですか？'))return;
+  const us=users();delete us[S.u.id];LS.set('dl_users',us);localStorage.removeItem('dl_d_'+S.u.id);logout();
+}
+
+/* ---------- dream logic ---------- */
+const pr=d=>d.status==='done'?100:d.steps.length?Math.round(d.steps.filter(s=>s.d).length/d.steps.length*100):0;
+const go=(t,o=null)=>{S.tab=t;S.open=o;render();scrollTo(0,0)};
+function addDream(){
+  const t=$('#dt').value.trim();if(!t){S.msg='やりたいことを入力してください';return render()}
+  const d={id:uid(),title:t,cat:$('#dc').value,due:$('#dd').value,prio:$('#dp').value,status:'todo',vis:$('#dv').value,steps:[],created:Date.now()};
+  D.dreams.unshift(d);save();go('dreams',d.id);
+}
+const dr=id=>D.dreams.find(x=>x.id===id);
+function addStep(id){const t=$('#ns').value.trim();if(!t)return;dr(id).steps.push({id:uid(),t,k:$('#nk').value,d:false,td:''});save();render()}
+function tog(id,sid){const d=dr(id),s=d.steps.find(x=>x.id===sid);s.d=!s.d;if(d.status==='todo')d.status='doing';save();render()}
+function tdy(id,sid){const s=dr(id).steps.find(x=>x.id===sid);s.td=s.td===today()?'':today();save();render()}
+function delStep(id,sid){const d=dr(id);d.steps=d.steps.filter(x=>x.id!==sid);save();render()}
+function setF(id,k,v){dr(id)[k]=v;save();render()}
+function finish(id){
+  const n=prompt('達成おめでとう！感想を残しましょう（空欄でもOK）');if(n===null)return;
+  const d=dr(id);d.status='done';d.doneAt=Date.now();d.note=n;save();go('album');
+}
+function delDream(id){if(!confirm('この夢を削除しますか？'))return;D.dreams=D.dreams.filter(x=>x.id!==id);D.posts.forEach(p=>{if(p.did===id)p.did=null});save();go('dreams')}
+function sendPost(){
+  if(!S.text.trim()){S.msg='今日のことを入力してください';return render()}
+  const d=dr(S.pd);let v=S.vis;
+  if(d&&RANK[d.vis]<RANK[v]){v=d.vis;S.msg='夢の公開範囲に合わせて「'+VIS[v]+'」で投稿しました'}
+  D.posts.unshift({id:uid(),did:S.pd||null,t:S.text.trim(),r:S.react,v,ph:S.photo,at:Date.now()});
+  S.text='';S.photo=null;save();const m=S.msg;go('cheers');S.msg=m||'投稿しました';render();
+}
+function pick(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.7);render()};im.src=r.result};
+  r.readAsDataURL(f);
+}
+function cheer(k){D.cheers[k]=!D.cheers[k];save();render()}
+function advice(id){const v=$('#adv'+id).value.trim();if(!v)return;D.cheers[id+'_adv']=v;save();render()}
+function delPost(id){if(!confirm('この投稿を削除しますか？'))return;D.posts=D.posts.filter(p=>p.id!==id);save();render()}
+
+/* ---------- views ---------- */
+const head=(eb,t)=>`<div class="row sp"><div><div class="eyebrow">${eb}</div><h1>${t}</h1></div><button class="pill" aria-label="アカウント" onclick="go('me')">${esc(S.u.name.slice(0,1))}</button></div>`;
+const dreamCard=(d,i)=>`<div class="card dc c${i%4}" onclick="go('dreams','${d.id}')"><b>${esc(d.title)}</b>
+ <div class="bar"><i style="width:${pr(d)}%"></i></div><div class="eyebrow">${pr(d)}% ・ ${d.due?'期限 '+esc(d.due)+' ・ ':''}${VIS[d.vis]}</div></div>`;
+
+function authView(){
+  const reg=S.mode==='reg';
+  return `<div style="padding-top:48px"><div class="eyebrow">夢・目標管理 × SNS・応援</div>
+  <h1 style="font-size:38px;line-height:1.15;margin:8px 0 12px">Dream<br>List</h1>
+  <p class="muted" style="margin-bottom:18px">やりたいことを小さな一歩に変え、<br>仲間と応援し合いながら、夢の実現を目指す。</p>
+  <div class="card">${reg?'<label>表示名</label><input id="an" maxlength="20" autocomplete="nickname">':''}
+  <label>ユーザーID（英数字と _）</label><input id="ai" autocomplete="username" autocapitalize="off">
+  <label>パスワード（8文字以上）</label><input id="ap" type="password" autocomplete="${reg?'new-password':'current-password'}">
+  <div class="err" id="er"></div><button class="btn" onclick="auth()">${reg?'アカウントを作成':'ログイン'}</button></div>
+  <button class="btn ghost" onclick="S.mode='${reg?'login':'reg'}';render()">${reg?'ログインへ戻る':'新しくアカウントを作る'}</button>
+  <p class="muted" style="margin-top:14px;font-size:11px">データはこの端末のブラウザ内にのみ保存されます。ブラウザのデータを消去すると失われます。</p></div>`;
+}
+
+function home(){
+  const act=D.dreams.filter(d=>d.status!=='done'),td=[];
+  act.forEach(d=>d.steps.forEach(s=>{if(s.td===today())td.push([d,s])}));
+  return head('DREAM LIST','今日の小さな一歩')+
+  `<div class="card">${td.length?td.map(([d,s])=>`<div class="step"><input type="checkbox" ${s.d?'checked':''} onchange="tog('${d.id}','${s.id}')">
+   <span class="${s.d?'done':''}">${esc(s.t)}<br><small class="muted">${esc(d.title)}</small></span></div>`).join(''):
+   '<p class="muted">今日やることはまだありません。夢の詳細で、小さな行動の「今日」を押すとここに並びます。</p>'}</div>
+  <div class="eyebrow" style="margin:6px 0 8px">挑戦中の夢</div>
+  ${act.length?act.map(dreamCard).join(''):'<div class="card"><p class="muted">最初の夢を追加してみましょう。「資格を取る」「友達と京都に行く」など、なんでもOKです。</p></div>'}
+  <button class="fab" aria-label="夢を追加" onclick="go('dreams','new')">＋</button>`;
+}
+
+function dreams(){
+  if(S.open==='new')return `<div class="eyebrow">NEW DREAM</div><h1>夢を追加</h1><div class="card">
+   <label>やりたいこと</label><input id="dt" maxlength="60"><label>カテゴリ</label><select id="dc">${CAT.map(c=>`<option>${c}</option>`).join('')}</select>
+   <label>期限（任意）</label><input id="dd" type="date"><label>優先度</label><select id="dp"><option value="3">高</option><option value="2" selected>中</option><option value="1">低</option></select>
+   <label>公開範囲</label><select id="dv">${opts(VIS,'friends')}</select>
+   <button class="btn" onclick="addDream()">追加する</button><button class="btn ghost" style="margin-top:8px" onclick="go('dreams')">キャンセル</button></div>`;
+  const d=dr(S.open);
+  if(d)return `<button class="pill" onclick="go('dreams')">← 一覧へ</button><h1 style="margin-top:10px">${esc(d.title)}</h1>
+   <div class="card"><span class="chip">${esc(d.cat)}</span><span class="chip">${ST[d.status]}</span>${d.due?`<span class="chip yl">期限 ${esc(d.due)}</span>`:''}
+   <div class="bar"><i style="width:${pr(d)}%"></i></div><div class="eyebrow">進捗 ${pr(d)}%</div>
+   <div class="row" style="margin-top:10px"><div style="flex:1"><label>状態</label><select onchange="setF('${d.id}','status',this.value)">${opts(ST,d.status)}</select></div>
+   <div style="flex:1"><label>公開範囲</label><select onchange="setF('${d.id}','vis',this.value)">${opts(VIS,d.vis)}</select></div></div></div>
+   <div class="card"><b>中間目標と小さな行動</b>
+   ${d.steps.map(s=>`<div class="step"><input type="checkbox" ${s.d?'checked':''} onchange="tog('${d.id}','${s.id}')">
+    <span class="${s.d?'done':''}" style="flex:1">${s.k==='m'?'<span class="chip">中間</span>':''}${esc(s.t)}</span>
+    ${s.d?'':`<button class="pill ${s.td===today()?'on':''}" onclick="tdy('${d.id}','${s.id}')">今日</button>`}
+    <button class="pill" aria-label="削除" onclick="delStep('${d.id}','${s.id}')">×</button></div>`).join('')||'<p class="muted" style="margin-top:8px">例：参考書を用意する → 今日は問題を5問解く</p>'}
+   <div class="row" style="margin-top:12px"><select id="nk" style="width:110px;margin:0"><option value="a">小さな行動</option><option value="m">中間目標</option></select>
+   <input id="ns" maxlength="60" style="margin:0" placeholder="例：問題を5問解く"><button class="pill on" onclick="addStep('${d.id}')">追加</button></div></div>
+   ${d.status!=='done'?`<button class="btn" onclick="finish('${d.id}')">🎉 達成にする</button>`:''}
+   <button class="btn danger" style="margin-top:8px" onclick="delDream('${d.id}')">この夢を削除</button>`;
+  return head('DREAMS','夢リスト')+(D.dreams.map(dreamCard).join('')||'<div class="card"><p class="muted">まだ夢がありません。</p></div>')+
+   `<button class="btn" onclick="go('dreams','new')">＋ 夢を追加</button>`;
+}
+
+function post(){
+  const act=D.dreams.filter(d=>d.status!=='done');
+  return head('NEW POST','今日の進捗を投稿')+`<div class="card"><label>どの夢の進捗？（任意）</label>
+  <select onchange="S.pd=this.value"><option value="">選ばない</option>${act.map(d=>`<option value="${d.id}" ${S.pd==d.id?'selected':''}>${esc(d.title)}</option>`).join('')}</select>
+  <label>今日のこと</label><textarea rows="4" maxlength="500" oninput="S.text=this.value" placeholder="問題を5問解いた！">${esc(S.text)}</textarea>
+  ${S.photo?`<img class="photo" src="${S.photo}" alt="添付写真">`:''}
+  <label class="pill" style="display:inline-block;margin-bottom:10px">＋ 写真<input type="file" accept="image/*" hidden onchange="pick(this)"></label>
+  <div class="eyebrow" style="margin-bottom:6px">どんな反応がほしい？</div>
+  ${Object.entries(RX).map(([k,v])=>`<div class="opt ${S.react==k?'on':''}" onclick="S.react='${k}';render()"><b>${v[0]} ${v[1]}</b><small>${v[2]}</small></div>`).join('')}
+  <label>公開範囲</label><select onchange="S.vis=this.value">${opts(VIS,S.vis)}</select>
+  <button class="btn" onclick="sendPost()">投稿する</button></div>`;
+}
+
+function cheers(){
+  const mine=D.posts.map(p=>{const d=dr(p.did);return `<div class="card"><div class="row sp"><span><span class="chip ${p.r=='cheer'?'pk':p.r=='advice'?'yl':'gr'}">${RX[p.r][0]} ${RX[p.r][1]}</span><span class="chip">${VIS[p.v]}</span></span>
+   <button class="pill" aria-label="削除" onclick="delPost('${p.id}')">×</button></div><p style="margin-top:8px;white-space:pre-wrap">${esc(p.t)}</p>
+   ${p.ph?`<img class="photo" src="${p.ph}" alt="投稿写真">`:''}<div class="eyebrow" style="margin-top:6px">${fmt(p.at)}${d?' ・ '+esc(d.title):''}</div></div>`}).join('');
+  return head('CHEERS','みんなの一歩')+FR.map(f=>`<div class="card" ${f.r=='record'?'style="opacity:.8"':''}>
+   <b>${f.n}</b> <span class="chip ${f.r=='cheer'?'pk':f.r=='advice'?'yl':'gr'}">${RX[f.r][0]} ${f.r=='cheer'?'応援希望':f.r=='advice'?'アドバイス希望':'記録のみ'}</span>
+   <p style="margin:8px 0">${f.t}</p>
+   ${f.r=='cheer'?QUICK.map(m=>`<button class="pill ${D.cheers[f.id+m]?'on':''}" onclick="cheer('${f.id+m}')">${m}</button> `).join(''):
+    f.r=='advice'?(D.cheers[f.id+'_adv']?`<div class="muted">送信済み：${esc(D.cheers[f.id+'_adv'])}</div>`:`<div class="row"><input id="adv${f.id}" maxlength="200" placeholder="アイデアを送る" style="margin:0"><button class="pill on" onclick="advice('${f.id}')">送信</button></div>`):
+    '<div class="muted">反応は求められていません</div>'}</div>`).join('')+
+  `<div class="card" style="background:#f7d9e4"><b>応援のタイミング</b><p class="muted" style="margin:6px 0 10px">みおさんは「今週は5kmを目指す」と設定中。メッセージを送ってみませんか？</p>
+   <button class="btn" onclick="cheer('timing')">${D.cheers.timing?'送りました ✓':'応援を送る'}</button></div>
+  <p class="muted" style="font-size:11px;margin-bottom:14px">※友達の投稿はデモ用のサンプルです。</p>
+  <div class="eyebrow" style="margin-bottom:8px">あなたの投稿</div>${mine||'<div class="card"><p class="muted">まだ投稿がありません。</p></div>'}`;
+}
+
+function album(){
+  const ds=D.dreams.filter(d=>d.status==='done').sort((a,b)=>b.doneAt-a.doneAt);
+  return head('MEMORY ALBUM','思い出アルバム')+(ds.map((d,i)=>{
+    const ps=D.posts.filter(p=>p.did===d.id),ph=ps.find(p=>p.ph);
+    return `<div class="card c${i%4}"><b>🎉 ${esc(d.title)}</b><div class="eyebrow">達成日 ${fmt(d.doneAt)}</div>
+    ${ph?`<img class="photo" src="${ph.ph}" alt="">`:''}
+    <div style="background:#fff;border-radius:12px;padding:10px;margin-top:10px;font-size:13px;line-height:1.9">
+    <b>達成までの振り返り</b><br>1 最初の設定：「${esc(d.title)}」（${fmt(d.created)}）<br>2 小さな行動：${d.steps.filter(s=>s.d&&s.k!=='m').length}回<br>3 途中の投稿：${ps.length}件<br>4 感想：${esc(d.note)||'（なし）'}</div></div>`}).join('')||
+    '<div class="card"><p class="muted">達成した夢がここに残ります。夢の詳細から「達成にする」を押してみましょう。</p></div>');
+}
+
+function me(){
+  return `<button class="pill" onclick="go('home')">← 戻る</button><h1 style="margin-top:10px">アカウント</h1>
+  <div class="card"><div class="eyebrow">ユーザーID</div><b>${esc(S.u.id)}</b><br><br><label>表示名</label><input id="nm" maxlength="20" value="${esc(S.u.name)}"><button class="btn ghost" onclick="rename()">表示名を変更</button></div>
+  <div class="card"><label>現在のパスワード</label><input id="op" type="password" autocomplete="current-password"><label>新しいパスワード（8文字以上）</label><input id="np" type="password" autocomplete="new-password"><button class="btn ghost" onclick="chPw()">パスワードを変更</button></div>
+  <button class="btn" onclick="logout()">ログアウト</button><button class="btn danger" style="margin-top:8px" onclick="delAcc()">アカウントを削除</button>`;
+}
+
+function render(){
+  const a=$('#app');
+  if(!S.u){a.innerHTML=authView();return}
+  const T=[['home','⌂','ホーム'],['dreams','☆','夢'],['post','＋','投稿'],['cheers','♡','応援'],['album','▣','アルバム']];
+  a.innerHTML=(S.msg?`<div class="card" role="status" style="background:var(--yl)">${esc(S.msg)}</div>`:'')+({home,dreams,post,cheers,album,me}[S.tab])()+
+   `<nav>${T.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}</nav>`;
+  S.msg='';
+}
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!S.u&&e.target.id==='ap')auth()});
+(function boot(){const u=users()[LS.get('dl_session','')];if(u)start(u);else render()})();
+</script>
+</body>
+</html>
